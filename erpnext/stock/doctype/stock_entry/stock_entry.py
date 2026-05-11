@@ -385,7 +385,7 @@ class StockEntry(StockController):
 
 		if self.project:
 			amount = frappe.db.sql(
-				""" select ifnull(sum(sed.amount), 0)
+				""" select COALESCE(sum(sed.amount), 0)
 				from
 					`tabStock Entry` se, `tabStock Entry Detail` sed
 				where
@@ -397,7 +397,7 @@ class StockEntry(StockController):
 
 			amount = amount[0][0] if amount else 0
 			additional_costs = frappe.db.sql(
-				""" select ifnull(sum(sed.base_amount), 0)
+				""" select COALESCE(sum(sed.base_amount), 0)
 				from
 					`tabStock Entry` se, `tabLanded Cost Taxes and Charges` sed
 				where
@@ -661,7 +661,7 @@ class StockEntry(StockController):
 				from `tabStock Entry Detail`
 				where parent in ({})
 					and item_code = {}
-					and ifnull(s_warehouse,'')='' """.format(", ".join(["%s" * len(other_ste)]), "%s"),
+					and COALESCE(s_warehouse,'')='' """.format(", ".join(["%s" * len(other_ste)]), "%s"),
 				args,
 			)[0][0]
 			if fg_qty_already_entered and fg_qty_already_entered >= qty:

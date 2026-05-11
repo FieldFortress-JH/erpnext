@@ -574,7 +574,7 @@ class Item(Document):
 		for dt in ("Sales Taxes and Charges", "Purchase Taxes and Charges"):
 			for d in frappe.db.sql(
 				f"""select name, item_wise_tax_detail from `tab{dt}`
-					where ifnull(item_wise_tax_detail, '') != ''""",
+					where COALESCE(item_wise_tax_detail, '') != ''""",
 				as_dict=1,
 			):
 				item_wise_tax_detail = json.loads(d.item_wise_tax_detail)

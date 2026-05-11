@@ -41,7 +41,7 @@ class AuthorizationControl(TransactionBase):
 				app_dtl = frappe.db.sql(
 					"""select approving_user, approving_role from `tabAuthorization Rule`
 					where transaction = {} and (value = {} or value > {}) and docstatus != 2
-					and based_on = {} and ifnull(company,'') = '' {}""".format(
+					and based_on = {} and COALESCE(company,'') = '' {}""".format(
 						"%s", "%s", "%s", "%s", condition
 					),
 					(doctype_name, flt(max_amount), total, based_on),
@@ -77,7 +77,7 @@ class AuthorizationControl(TransactionBase):
 				itemwise_exists = frappe.db.sql(
 					"""select value from `tabAuthorization Rule`
 					where transaction = {} and value <= {} and based_on = {}
-					and ifnull(company,'') = ''	and docstatus != 2 {} {}""".format(
+					and COALESCE(company,'') = ''	and docstatus != 2 {} {}""".format(
 						"%s", "%s", "%s", cond, add_cond1
 					),
 					(doctype_name, total, based_on),
@@ -103,7 +103,7 @@ class AuthorizationControl(TransactionBase):
 				appr = frappe.db.sql(
 					"""select value from `tabAuthorization Rule`
 					where transaction = {} and value <= {} and based_on = {}
-					and ifnull(company,'') = '' and docstatus != 2 {} {}""".format(
+					and COALESCE(company,'') = '' and docstatus != 2 {} {}""".format(
 						"%s", "%s", "%s", cond, add_cond2
 					),
 					(doctype_name, total, based_on),
@@ -179,7 +179,7 @@ class AuthorizationControl(TransactionBase):
 			for x in frappe.db.sql(
 				"""select distinct based_on from `tabAuthorization Rule`
 			where transaction = %s and system_user = %s
-			and (company = %s or ifnull(company,'')='') and docstatus != 2""",
+			and (company = %s or COALESCE(company,'')='') and docstatus != 2""",
 				(doctype_name, session["user"], company),
 			)
 		]
@@ -229,7 +229,7 @@ class AuthorizationControl(TransactionBase):
 			"""select value from `tabAuthorization Rule`
 			where transaction=%s and (to_emp=%s or
 				to_designation IN (select designation from `tabEmployee` where name=%s))
-			and ifnull(value,0)< %s and company = %s and docstatus!=2""",
+			and COALESCE(value,0)< %s and company = %s and docstatus!=2""",
 			(doctype_name, employee, employee, total_claimed_amount, company),
 		)
 
@@ -238,7 +238,7 @@ class AuthorizationControl(TransactionBase):
 				"""select value from `tabAuthorization Rule`
 				where transaction=%s and (to_emp=%s or
 					to_designation IN (select designation from `tabEmployee` where name=%s))
-				and ifnull(value,0)< %s and ifnull(company,'') = '' and docstatus!=2""",
+				and COALESCE(value,0)< %s and COALESCE(company,'') = '' and docstatus!=2""",
 				(doctype_name, employee, employee, total_claimed_amount),
 			)
 
@@ -253,7 +253,7 @@ class AuthorizationControl(TransactionBase):
 			from `tabAuthorization Rule`
 			where transaction=%s and company = %s
 			and (to_emp=%s or to_designation IN (select designation from `tabEmployee` where name=%s))
-			and ifnull(value,0)= %s and docstatus!=2""",
+			and COALESCE(value,0)= %s and docstatus!=2""",
 			(doctype_name, company, employee, employee, flt(max_val)),
 			as_dict=1,
 		)
@@ -264,7 +264,7 @@ class AuthorizationControl(TransactionBase):
 				from `tabAuthorization Rule`
 				where transaction=%s and ifnull(company,'') = ''
 				and (to_emp=%s or to_designation IN (select designation from `tabEmployee` where name=%s))
-				and ifnull(value,0)= %s and docstatus!=2""",
+				and COALESCE(value,0)= %s and docstatus!=2""",
 				(doctype_name, employee, employee, flt(max_val)),
 				as_dict=1,
 			)

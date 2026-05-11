@@ -171,7 +171,7 @@ class TestCompany(unittest.TestCase):
 			for company in companies:
 				children += frappe.db.sql_list(
 					"""select name from `tabCompany`
-				where ifnull(parent_company, '')=%s""",
+				where COALESCE(parent_company, '')=%s""",
 					company or "",
 				)
 

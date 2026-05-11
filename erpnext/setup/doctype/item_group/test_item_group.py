@@ -58,7 +58,7 @@ class TestItem(unittest.TestCase):
 			for ig in item_groups:
 				children += frappe.db.sql_list(
 					"""select name from `tabItem Group`
-				where ifnull(parent_item_group, '')=%s""",
+				where COALESCE(parent_item_group, '')=%s""",
 					ig or "",
 				)
 

@@ -1124,7 +1124,7 @@ class SalesInvoice(SellingController):
 	def get_warehouse(self):
 		user_pos_profile = frappe.db.sql(
 			"""select name, warehouse from `tabPOS Profile`
-			where ifnull(user,'') = %s and company = %s""",
+			where COALESCE(user,'') = %s and company = %s""",
 			(frappe.session["user"], self.company),
 		)
 		warehouse = user_pos_profile[0][1] if user_pos_profile else None

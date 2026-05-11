@@ -337,7 +337,7 @@ def get_data(companies, root_type, balance_must_be, fiscal_year, filters=None, i
 	gl_entries_by_account = {}
 	for root in frappe.db.sql(
 		"""select lft, rgt from tabAccount
-			where root_type=%s and ifnull(parent_account, '') = ''""",
+			where root_type=%s and COALESCE(parent_account, '') = ''""",
 		root_type,
 		as_dict=1,
 	):

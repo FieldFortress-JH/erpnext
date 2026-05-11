@@ -70,8 +70,8 @@ class SMSCenter(Document):
 			"All Sales Partner Contact",
 		]:
 			rec = frappe.db.sql(
-				"""select CONCAT(ifnull(c.first_name,''), ' ', ifnull(c.last_name,'')),
-				c.mobile_no from `tabContact` c, `tabDynamic Link` dl  where ifnull(c.mobile_no,'')!='' and
+				"""select CONCAT(COALESCE(c.first_name,''), ' ', COALESCE(c.last_name,'')),
+				c.mobile_no from `tabContact` c, `tabDynamic Link` dl  where COALESCE(c.mobile_no,'')!='' and
 				c.docstatus != 2 and dl.parent = c.name%s"""
 				% where_clause
 			)
@@ -79,7 +79,7 @@ class SMSCenter(Document):
 		elif self.send_to == "All Lead (Open)":
 			rec = frappe.db.sql(
 				"""select lead_name, mobile_no from `tabLead` where
-				ifnull(mobile_no,'')!='' and docstatus != 2 and status='Open'"""
+				COALESCE(mobile_no,'')!='' and docstatus != 2 and status='Open'"""
 			)
 
 		elif self.send_to == "All Employee (Active)":
@@ -91,7 +91,7 @@ class SMSCenter(Document):
 			rec = frappe.db.sql(
 				"""select employee_name, cell_number from
 				`tabEmployee` where status = 'Active' and docstatus < 2 and
-				ifnull(cell_number,'')!='' %s"""
+				COALESCE(cell_number,'')!='' %s"""
 				% where_clause
 			)
 
@@ -100,7 +100,7 @@ class SMSCenter(Document):
 				"""select sales_person_name,
 				tabEmployee.cell_number from `tabSales Person` left join tabEmployee
 				on `tabSales Person`.employee = tabEmployee.name
-				where ifnull(tabEmployee.cell_number,'')!=''"""
+				where COALESCE(tabEmployee.cell_number,'')!=''"""
 			)
 
 		rec_list = ""

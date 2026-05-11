@@ -60,7 +60,7 @@ def get_project_details():
 def get_purchased_items_cost():
 	pr_items = frappe.db.sql(
 		"""select project, sum(base_net_amount) as amount
-		from `tabPurchase Receipt Item` where ifnull(project, '') != ''
+		from `tabPurchase Receipt Item` where COALESCE(project, '') != ''
 		and docstatus = 1 group by project""",
 		as_dict=1,
 	)

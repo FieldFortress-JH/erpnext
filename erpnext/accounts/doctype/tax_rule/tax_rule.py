@@ -112,7 +112,7 @@ class TaxRule(Document):
 		for d in filters:
 			if conds:
 				conds += " and "
-			conds += f"""ifnull({d}, '') = {frappe.db.escape(cstr(filters[d]))}"""
+			conds += f"""COALESCE({d}, '') = {frappe.db.escape(cstr(filters[d]))}"""
 
 		if self.from_date and self.to_date:
 			conds += f""" and ((from_date > '{self.from_date}' and from_date < '{self.to_date}') or

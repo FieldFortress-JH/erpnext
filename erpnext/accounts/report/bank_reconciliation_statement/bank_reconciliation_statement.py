@@ -211,7 +211,7 @@ def get_amounts_not_reflected_in_system_for_bank_reconciliation_statement(filter
 		from `tabJournal Entry Account` jvd, `tabJournal Entry` jv
 		where jvd.parent = jv.name and jv.docstatus=1 and jvd.account=%(account)s
 		and jv.posting_date > %(report_date)s and jv.clearance_date <= %(report_date)s
-		and ifnull(jv.is_opening, 'No') = 'No' """,
+		and COALESCE(jv.is_opening, 'No') = 'No' """,
 		filters,
 	)
 
@@ -219,7 +219,7 @@ def get_amounts_not_reflected_in_system_for_bank_reconciliation_statement(filter
 
 	pe_amount = frappe.db.sql(
 		"""
-		select sum(if(paid_from=%(account)s, paid_amount, received_amount))
+		select sum(CASE WHEN paid_from=%(account)s THEN paid_amount ELSE received_amount END)
 		from `tabPayment Entry`
 		where (paid_from=%(account)s or paid_to=%(account)s) and docstatus=1
 		and posting_date > %(report_date)s and clearance_date <= %(report_date)s""",
